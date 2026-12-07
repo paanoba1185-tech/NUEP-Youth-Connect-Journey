@@ -170,6 +170,8 @@ function list(){return Object.entries(players).map(([id,p])=>({id,p,s:steps(p)})
 function iu(p){return p&&p.photo?p.photo:""}
 function avH(p,id){return iu(p)?`<img class="av" alt="" src="${iu(p)}" style="object-fit:cover;flex:none">`:`<span class="av" style="background:${col(id||"x")};flex:none">${esc((p&&p.name||"?")[0].toUpperCase())}</span>`}
 function imgG(x,y,r,img,n){return img?`<clipPath id="c${n}"><circle cx="${x}" cy="${y}" r="${r-.5}"/></clipPath><image href="${img}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" clip-path="url(#c${n})" preserveAspectRatio="xMidYMid slice"/>`:""}
+function ringPts(a,b,n,off){const M=360,L=[0];let px=a,py=0;for(let k=1;k<=M;k++){const t=2*Math.PI*k/M,x=a*Math.cos(t),y=b*Math.sin(t);L.push(L[k-1]+Math.hypot(x-px,y-py));px=x;py=y}const T=L[M],r=[];for(let j=0;j<n;j++){const d=((j+off)*T/n)%T;let k=1;while(k<M&&L[k]<d)k++;const f=(d-L[k-1])/((L[k]-L[k-1])||1),t=2*Math.PI*(k-1+f)/M;r.push([a*Math.cos(t),b*Math.sin(t)])}return r}
+function bdg(x,y,n){const t=String(n),w=7+4.4*t.length;return `<rect x="${(x-w/2).toFixed(1)}" y="${(y-4.5).toFixed(1)}" width="${w.toFixed(1)}" height="9" rx="4.5" fill="#ffd45c" stroke="#7a4b00" stroke-width=".8"/><text x="${(+x).toFixed(1)}" y="${(+y+2.6).toFixed(1)}" font-size="7" font-weight="800" fill="#3a2200" text-anchor="middle">${t}</text>`}
 function mapSVG(){
  let s=`<svg viewBox="0 0 330 600" role="img" aria-label="Map of the Philippines journey">`;
  s+=`<path class="land" d="M70 20 L110 10 L125 60 L110 110 L120 170 L170 200 L190 250 L150 280 L120 250 L95 200 L60 150 L55 90Z"/><path class="land" d="M120 170 L200 160 L230 200 L200 215 L190 250 L150 280 L120 250Z"/><path class="land" d="M85 255 L125 240 L150 300 L130 340 L100 310Z"/><path class="land" d="M170 270 L260 250 L270 310 L200 330 L165 310Z"/><path class="land" d="M190 340 L250 330 L275 400 L270 470 L215 490 L190 440Z"/>`;
@@ -178,17 +180,18 @@ function mapSVG(){
  ROUTE.forEach((r,i)=>{if(!i){s+=`<text x="${r.x}" y="${r.y-8}" class="lbl" text-anchor="middle">⛺ Basecamp</text>`;return}
   const d=D[i-1],got=my>=d.at,m=d.ms;
   s+=`<g data-d="${i-1}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="${m?9:6}" fill="${got?"var(--gold)":"var(--card)"}" stroke="${m?"var(--gold)":"var(--accent)"}" stroke-width="2">${m?'<animate attributeName="stroke-width" values="2;5;2" dur="2s" repeatCount="indefinite"/>':""}</circle><text x="${r.x}" y="${r.y+3}" font-size="${m?9:7}" text-anchor="middle">${got?"✓":(m?"⭐":"")}</text><text x="${r.x+(r.x>240?-12:12)}" y="${r.y+3}" class="lbl" text-anchor="${r.x>240?"end":"start"}">${esc(d.name.split(" – ")[0].replace(" Rice Terraces",""))}</text></g>`});
- const GRP={};plist().forEach(q=>{if(q.id!==uid)(GRP[q.s]=GRP[q.s]||[]).push(q.id)});const my0=(me&&!STF())?steps(me):-1;
- plist().forEach((q,k)=>{if(q.id===uid)return;const p=pos(q.s),ang=k*2.4,rad=q.s>0?3:5*Math.sqrt(k+1),jx=Math.cos(ang)*rad,jy=Math.sin(ang)*rad;
-  const cx=(p.x+jx).toFixed(1),cy=(p.y+jy).toFixed(1);
-  const inner=`<g class="bobm" style="animation-delay:${(k%7)*.2}s"><circle cx="${cx}" cy="${cy}" r="10.5" fill="${col(q.id)}" stroke="#f2b72f" stroke-width="2"/><text x="${cx}" y="${(p.y+jy+3).toFixed(1)}" font-size="8" fill="#fff" text-anchor="middle" font-weight="700">${esc((q.p.name||"?")[0].toUpperCase())}</text>${imgG(cx,cy,10,iu(q.p),k)}</g>`;
+ const GRP={};plist().forEach(q=>{if(q.id!==uid&&q.s>0)(GRP[q.s]=GRP[q.s]||[]).push(q.id)});const my0=(me&&!STF())?steps(me):-1;
+ const zl=plist().filter(q=>q.id!==uid&&q.s<1).map(q=>q.id),zp={};{let i=0,ring=0;const c0={x:ROUTE[0].x,y:ROUTE[0].y-11};while(i<zl.length){const a=44+12*ring,b=20+12*ring,cap=Math.max(6,Math.floor(Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)))/12.2)),n=Math.min(cap,zl.length-i);ringPts(a,b,n,ring%2?.5:0).forEach((q,j)=>{zp[zl[i+j]]={x:c0.x+q[0],y:c0.y+q[1]}});i+=n;ring++}}let AA="",ZS="";const b0=ROUTE[0],b1=ROUTE[1],dl=Math.hypot(b1.x-b0.x,b1.y-b0.y)||1,zc={x:b0.x-(b1.x-b0.x)/dl*12,y:b0.y-(b1.y-b0.y)/dl*12};
+ plist().forEach((q,k)=>{if(q.id===uid)return;const p=pos(q.s),ang=k*2.4,rad=q.s>0?3:0,jx=Math.cos(ang)*rad,jy=Math.sin(ang)*rad;
+  const Z=q.s<1;let cx=(p.x+jx).toFixed(1),cy=(p.y+jy).toFixed(1);if(Z){const z=zp[q.id];cx=Math.min(Math.max(z.x,8),322).toFixed(1);cy=Math.min(Math.max(z.y,8),592).toFixed(1)}
+  const inner=`<g ${Z?'opacity=".7" style="filter:grayscale(.7)"':`class="bobm" style="animation-delay:${(k%7)*.2}s"`}>${Z?"":`<circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="#ffd45c" stroke-width="2"><animate attributeName="opacity" values=".95;.25;.95" dur="1.6s" repeatCount="indefinite"/></circle>`}<circle cx="${cx}" cy="${cy}" r="${Z?5.2:10.5}" fill="${col(q.id)}" stroke="${Z?"#9aa5a8":"#ffd45c"}" stroke-width="${Z?1:2.8}"/><text x="${cx}" y="${(+cy+(Z?1.8:3)).toFixed(1)}" font-size="${Z?5:8}" fill="#fff" text-anchor="middle" font-weight="700">${esc((q.p.name||"?")[0].toUpperCase())}</text>${imgG(cx,cy,Z?5:10,iu(q.p),k)}${Z?"":bdg(cx,+cy-15.5,q.s)}</g>`;
   const grp=GRP[q.s];
   if(grp&&grp.length>=3){const n=grp.length,j=grp.indexOf(q.id),o=q.s===my0?1:0,R=14.5,t=j+o,r=R*Math.sqrt(t+.5),a=t*2.39996,Rm=R*Math.sqrt(n+o+.5)+12;
    const mx=Math.min(Math.max(p.x,14+Rm),316-Rm),my=Math.min(Math.max(p.y,14+Rm),586-Rm);
    const dx=(mx+r*Math.cos(a)-p.x-jx).toFixed(1),dy=(my+r*Math.sin(a)-p.y-jy).toFixed(1);
-   s+=`<g class="bpo" data-p="${q.id}" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${(j*.12).toFixed(2)}s;cursor:pointer"><g class="bps" style="transform-origin:${cx}px ${cy}px;animation-delay:${(8+j*.45).toFixed(2)}s">${inner}</g></g>`}
-  else s+=`<g data-p="${q.id}" style="cursor:pointer">${inner}</g>`});
- if(me&&!STF()){const p=pos(my);s+=`<g data-p="${uid}"><circle cx="${p.x}" cy="${p.y}" r="19" fill="none" stroke="var(--gold)" stroke-width="2.5"><animate attributeName="r" values="17;24;17" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p.x}" cy="${p.y}" r="14" fill="${col(uid)}" stroke="#fff" stroke-width="2"/><text x="${p.x}" y="${p.y+3.5}" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">${esc((me.name||"Y")[0].toUpperCase())}</text>${imgG(p.x,p.y,14,iu(me),"me")}</g>`}
+   AA+=`<g class="bpo" data-p="${q.id}" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${(j*.12).toFixed(2)}s;cursor:pointer"><g class="bps" style="transform-origin:${cx}px ${cy}px;animation-delay:${(8+j*.45).toFixed(2)}s">${inner}</g></g>`}
+  else{const g=`<g data-p="${q.id}" style="cursor:pointer">${inner}</g>`;if(Z)ZS+=g;else AA+=g}});s+=ZS+AA;
+ if(me&&!STF()){const p=pos(my);s+=`<g data-p="${uid}"><circle cx="${p.x}" cy="${p.y}" r="19" fill="none" stroke="var(--gold)" stroke-width="2.5"><animate attributeName="r" values="17;24;17" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="${p.x}" cy="${p.y}" r="14" fill="${col(uid)}" stroke="#fff" stroke-width="2"/><text x="${p.x}" y="${p.y+3.5}" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">${esc((me.name||"Y")[0].toUpperCase())}</text>${imgG(p.x,p.y,14,iu(me),"me")}${my>0?bdg(p.x,p.y-27,my):""}</g>`}
  return s+"</svg>"}
 function header(T=me){if(!T||(STF()&&T===me))return"";const s=steps(T),nx=Math.min(60,(Math.floor(s/5)+1)*5),m=[15,30,45,60].find(x=>x>s);
  return `<div class="card"><div class="row"><div><div class="row">${avH(T,T===me?uid:mp)}<div class="sub">${esc(T.name)}</div></div><div class="big">${s}<span class="sub"> / 60 steps</span></div></div><div class="sp"></div><div style="text-align:right"><div style="font-size:22px">${cryS(T)}${crown(T)?" 👑":""}</div><div class="sub">${cryP(T).length}/4 crystals</div></div></div><div class="bar"><i style="width:${s/60*100}%"></i></div><div class="sub">📍 ${loc(s)}${m?` · ${m-s} steps to ${m===60?"the summit":"milestone"} ⭐`:""}</div></div>`}
@@ -232,7 +235,7 @@ function apply(o){o.p.forEach(([n,c,u,ts])=>{if((ts||0)<FLOOR&&(u||String(c).rep
 const SHARED_ADMIN_PINS=["1234"];const roleOf=v=>v===PIN?"m":(SHARED_ADMIN_PINS.includes(v)||ADM.some(a=>a.h===hs(v)))?"v":null;
 function setRole(r){master=r==="m";viewer=r==="v";try{localStorage.setItem("nuep_master",master?"1":"2")}catch(x){}open="";tab=master?"quest":"team";toast(master?"Game master mode on 🛠️":"Admin view-only mode 👀");render()}
 function adminCard(){return`<div class="card"><b>🔑 Admin access</b><div class="sub" style="margin:4px 0 8px">Other admins open the app with their own PIN and can only <b>view</b> progress. Only you (main PIN) can select participants, give steps, unlock jackets and manage admins.</div><div class="sub">• Main game master (main PIN)</div>${ADM.map((a,i)=>`<div class="sub">• ${esc(a.n)} <a href="#" data-adm="${i}" style="color:#c0392b">remove</a></div>`).join("")}<input id="an" maxlength="20" placeholder="Admin name" style="margin-top:8px"><input id="ap" type="password" maxlength="20" placeholder="New admin PIN (4+ characters)"><button class="pri" id="aadd">Add admin</button><div class="sub" style="margin-top:10px">To give someone admin access: add them above, then send them the invite link. They open it, then tap <b>I'm an admin</b> and enter their PIN.</div><button class="pri" id="ainv" style="margin-top:6px;background:var(--gold)">Copy admin invite link</button></div>`}
-function keep(str){try{localStorage.setItem("nuep_data",str||enc())}catch(e){}savedAt=Date.now();if(!str)dirty=true}
+function keep(str){try{localStorage.setItem("nuep_data",str||enc())}catch(e){}savedAt=Date.now();if(!str){dirty=true;try{syncSoon()}catch(e){}}}
 function init(){players={};let st0=null;try{if(localStorage.getItem("nuep_epoch")!=="r2"){localStorage.removeItem("nuep_data");localStorage.setItem("nuep_epoch","r2")}st0=localStorage.getItem("nuep_data")}catch(e){}const h=location.hash.match(/d=([^&]+)/),a=h?dec(h[1]):null,b=st0?dec(st0):null;
  if(b)apply(b);if(a)apply(a);{let rm=[];try{rm=JSON.parse(localStorage.getItem("nuep_rm")||"[]")}catch(e){}NAMES.forEach(n=>{const id=slug(n);if(!players[id]&&!rm.includes(id))players[id]=mk(n,[])})}
  ADDED.forEach(n=>{const f="nuep_add_"+slug(n);let done=false;try{done=localStorage.getItem(f)==="1";localStorage.setItem(f,"1")}catch(e){}if(!done&&!players[slug(n)])players[slug(n)]=mk(n,[])});
@@ -298,57 +301,114 @@ function statusBar(){const f=x=>new Date(x).toLocaleTimeString([],{hour:"2-digit
 function link0(){return""}
 function myS(){return steps(me)}
 function pickHTML(L){return `<div class="modal"><div class="card" style="margin:0;width:100%;max-width:380px;max-height:85vh;overflow:auto"><h1>Welcome, Adventurer! 🎒</h1><p class="sub">Who are you? Tap your name to see your journey.</p>${L.filter(q=>!isSt(q.id)).map(q=>`<button class="q" data-pick="${q.id}">${avH(q.p,q.id)}<b>${esc(q.p.name)}</b></button>`).join("")}<div class="sub" style="text-align:center;margin:14px 0 2px"><b>🧭 NUEP Team</b></div>${L.filter(q=>isSt(q.id)).map(q=>`<button class="q" data-pick="${q.id}">${avH(q.p,q.id)}<span><b>${esc(q.p.name)}</b><br><span class="sub">${STAFF[q.id][1]}</span></span></button>`).join("")}<div class="sub" style="text-align:center;margin-top:12px"><a href="#" id="adm0" style="color:var(--accent)">🔒 I'm an admin</a></div><div id="pbox" style="display:none"><input id="pin0" type="password" placeholder="Admin PIN"><button class="pri" id="pgo0">Unlock</button></div></div></div>`}
-function hdr(){const e=document.querySelector("header .sub");if(!e)return;const f=LASTT?new Date(LASTT).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";e.textContent="Journey Across the Philippines · v11 💬🎵🎮"+(LASTT&&!master?" · Progress as of "+f:"")+(viewer?" · Admin (view only)":"")+(STF()?" · NUEP Team · "+STAFF[uid][1]:"")}
-/* ===== Monday Quest 1: Kasabihan sa Bahay ===== */
-const MQC=[
-{e:"🍲",s:"“Kung may tiyaga, may nilaga.”",o:["Patience and hard work pay off","Always cook a big meal","Eat before you work"],a:0,t:"Said when you’re tired of waiting. The nilaga is the reward at the end of the effort."},
-{e:"🐷",s:"“Pag may isinuksok, may madudukot.”",o:["Hide your things from your siblings","Always carry a wallet","Save today so you’re ready tomorrow"],a:2,t:"Parents tuck away a little every payday so the family is never caught off guard."},
-{e:"🏡",s:"“Huwag mong kalimutan ang pinanggalingan mo.”",o:["Always go back to your hometown","Stay humble and remember where you came from","Never leave home"],a:1,t:"Said when you start doing well. Success is sweeter when you remember who helped you."},
-{e:"🍚",s:"“Kumain ka na ba?”",o:["A way of saying “I care about you”","A hint that dinner is late","A reminder to save money"],a:0,t:"It’s not really about food. In many Filipino homes, this is how love is said out loud."},
-{e:"🤝",s:"“Magtira ka para sa kapatid mo.”",o:["Hide the best snacks","Finish everything quickly","Share, and think of others"],a:2,t:"Always leave a share for the people you love. Nobody in the family gets left behind."},
-{e:"🐢",s:"“Walang matiyagang hindi nagtagumpay.”",o:["Only the fastest win","Keep going, even slowly","Wait for luck to come"],a:1,t:"Said to anyone who feels behind. Slow progress is still progress."}];
-const MQW=["Nanay","Tatay","Lola","Lolo","Ate","Kuya"];
-const MQ={on:false,i:0,stage:0,first:[],bad:[],tally:{},stamps:0,w:"",s:"",m:"",out:""};
-const mqKey=()=>"nuep_mq1_"+(uid||"admin");
-const mqDone=()=>{try{return localStorage.getItem(mqKey())==="1"}catch(e){return false}};
-const mqOpen=()=>Date.now()>=START.getTime();
+function hdr(){const e=document.querySelector("header .sub");if(!e)return;const f=LASTT?new Date(LASTT).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";e.textContent="Journey Across the Philippines · v13 🔄📖💬🎵🎮"+(LASTT&&!master?" · Progress as of "+f:"")+(viewer?" · Admin (view only)":"")+(STF()?" · NUEP Team · "+STAFF[uid][1]:"")}
+/* ===== Quests (content loads from quests.json) ===== */
+const QDEF={"quests":[{"id":"w1-mon","day":"Monday","emoji":"📖","color":"#3b82f6","title":"Kasabihan sa Bahay","unlocks":"2026-12-07","intro":"Open 6 family-saying cards, then post your own family’s saying.","passport":"Batanes passport","steps":[{"type":"choice","badge":"🍲","title":"“Kung may tiyaga, may nilaga.”","ask":"What does it really mean?","options":["Patience and hard work pay off","Always cook a big meal","Eat before you work"],"answer":0,"explain":"Patience and hard work pay off. Said when you’re tired of waiting. The nilaga is the reward at the end of the effort."},{"type":"poll","title":"“Kung may tiyaga, may nilaga.”","ask":"Who says this the most in your house?","options":["Nanay","Tatay","Lola","Lolo","Ate","Kuya"]},{"type":"choice","badge":"🐷","title":"“Pag may isinuksok, may madudukot.”","ask":"What does it really mean?","options":["Hide your things from your siblings","Always carry a wallet","Save today so you’re ready tomorrow"],"answer":2,"explain":"Save today so you’re ready tomorrow. Parents tuck away a little every payday so the family is never caught off guard."},{"type":"poll","title":"“Pag may isinuksok, may madudukot.”","ask":"Who says this the most in your house?","options":["Nanay","Tatay","Lola","Lolo","Ate","Kuya"]},{"type":"choice","badge":"🏡","title":"“Huwag mong kalimutan ang pinanggalingan mo.”","ask":"What does it really mean?","options":["Always go back to your hometown","Stay humble and remember where you came from","Never leave home"],"answer":1,"explain":"Stay humble and remember where you came from. Said when you start doing well. Success is sweeter when you remember who helped you."},{"type":"poll","title":"“Huwag mong kalimutan ang pinanggalingan mo.”","ask":"Who says this the most in your house?","options":["Nanay","Tatay","Lola","Lolo","Ate","Kuya"]},{"type":"choice","badge":"🍚","title":"“Kumain ka na ba?”","ask":"What does it really mean?","options":["A way of saying “I care about you”","A hint that dinner is late","A reminder to save money"],"answer":0,"explain":"A way of saying “I care about you”. It’s not really about food. In many Filipino homes, this is how love is said out loud."},{"type":"poll","title":"“Kumain ka na ba?”","ask":"Who says this the most in your house?","options":["Nanay","Tatay","Lola","Lolo","Ate","Kuya"]},{"type":"choice","badge":"🤝","title":"“Magtira ka para sa kapatid mo.”","ask":"What does it really mean?","options":["Hide the best snacks","Finish everything quickly","Share, and think of others"],"answer":2,"explain":"Share, and think of others. Always leave a share for the people you love. Nobody in the family gets left behind."},{"type":"poll","title":"“Magtira ka para sa kapatid mo.”","ask":"Who says this the most in your house?","options":["Nanay","Tatay","Lola","Lolo","Ate","Kuya"]},{"type":"choice","badge":"🐢","title":"“Walang matiyagang hindi nagtagumpay.”","ask":"What does it really mean?","options":["Only the fastest win","Keep going, even slowly","Wait for luck to come"],"answer":1,"explain":"Keep going, even slowly. Said to anyone who feels behind. Slow progress is still progress."},{"type":"poll","title":"“Walang matiyagang hindi nagtagumpay.”","ask":"Who says this the most in your house?","options":["Nanay","Tatay","Lola","Lolo","Ate","Kuya"]}],"titles":[{"min":5,"t":"Tagapag-ingat ng Aral"},{"min":3,"t":"Batang Hitik sa Aral"},{"min":0,"t":"Bagong Biyahero"}],"mission":{"intro":"Ask someone at home: “What saying or lesson do you always tell me?” Fill this in, then post it in the Facebook group with a photo of them or of the place where they say it.","fields":[{"label":"Who always says it?","placeholder":"Nanay, Lola Cora, Kuya Jun...","max":40},{"label":"The saying","placeholder":"Ang laging sinasabi niya","multi":true},{"label":"What it means to you","placeholder":"Explain it in your own words","multi":true}],"template":"{1} always says: “{2}”\nIt means: {3}\n\n(Photo of {1} or the place where they say it)","hashtags":"#NUEPYouthConnect #JourneyAcrossThePH #MondayQuest #KasabihanSaBahay"}}]};
+let QJ=QDEF,QS=JSON.stringify(QDEF),QT=0;
+const MQ={on:false,qid:"",i:0,ok:false,first:{},bad:{},done:{},tally:{},f:[],out:""};
+const qCur=()=>QJ.quests.find(x=>x.id===MQ.qid)||QJ.quests[0];
+const qKey=q=>"nuep_q_"+q.id+"_"+(uid||"admin");
+const qDone=q=>{try{return localStorage.getItem(qKey(q))==="1"}catch(e){return false}};
+const qAt=q=>{const m=String(q.unlocks||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):START};
+const qOpen=q=>Date.now()>=qAt(q).getTime();
+const qDate=q=>qAt(q).toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"});
 const mqSfx=k=>{try{sfx(k)}catch(e){}};
+const qHtml=t=>esc(t||"").replace(/\n/g,"<br>");
+const qReady=q=>((q.mission&&q.mission.fields)||[]).every((_,k)=>(MQ.f[k]||"").trim().length>=2);
+function qLoad(){QT=Date.now();if(!/^https?:/.test(location.protocol))return;fetch("quests.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(o=>{if(!o||!Array.isArray(o.quests)||!o.quests.length)return;const s=JSON.stringify(o);if(s===QS)return;QJ=o;QS=s;const ae=document.activeElement;if(!MQ.on&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render()}).catch(()=>{})}
 function mqCard(){
- const ad=master||viewer,ok=mqOpen()||ad,dn=mqDone()&&!ad;
- return `<div class="card"><div class="row"><span class="dot" style="background:#3b82f6"></span><b>📖 Monday Quest: Kasabihan sa Bahay</b></div><div class="sub" style="margin:6px 0 10px">${ok?(ad&&!mqOpen()?"Preview mode. Participants can open this on Dec 7.":"Open 6 family-saying cards, then post your own family’s saying."):"Opens Monday, Dec 7 🔒"}</div>${ok?`<button class="pri" data-mq="start">${dn?"Play again":"Play the quest"}</button>${dn?' <span class="sub">✅ Done on this phone</span>':""}`:""}</div>`}
+ if(Date.now()-QT>60000)qLoad();
+ const ad=master||viewer,all=QJ.quests.slice().sort((a,b)=>qAt(a)-qAt(b)),op=all.filter(qOpen).reverse(),nx=all.find(q=>!qOpen(q));
+ return [...op,...(nx?[nx]:[])].map(q=>{
+  const o=qOpen(q);
+  if(!o&&!ad)return `<div class="card"><div class="row"><span class="dot" style="background:#9aa5a8"></span><b>🔒 ${esc(q.day||"Next")} Quest</b></div><div class="sub" style="margin-top:6px">Opens ${esc(qDate(q))}. Come back to find out what it is! 🤫</div></div>`;
+  const dn=qDone(q)&&!ad;
+  return `<div class="card"><div class="row"><span class="dot" style="background:${esc(q.color||"#3b82f6")}"></span><b>${esc(q.emoji||"📖")} ${esc(q.day||"")} Quest: ${esc(q.title)}</b></div><div class="sub" style="margin:6px 0 10px">${!o?"Preview mode. Opens "+esc(qDate(q))+".":esc(q.intro||"")}</div><button class="pri" data-mq="start" data-qid="${esc(q.id)}">${dn?"Play again":"Play the quest"}</button>${dn?' <span class="sub">✅ Done on this phone</span>':""}</div>`}).join("")}
 function mqView(){
- const st=MQC.map((c,k)=>`<span class="sl ${k<MQ.stamps?"on":"off"}" style="--c:#ffd45c">${c.e}</span>`).join("");
- const top=`<div class="card"><div class="row"><button class="pri" data-mq="exit">‹ Quests</button><div class="sp" style="text-align:center"><b>Kasabihan sa Bahay</b><div class="sub">Batanes passport</div></div></div><div style="text-align:center;margin-top:8px">${st}</div></div>`;
- if(MQ.i>=MQC.length){
-  const n=MQ.first.filter(Boolean).length,t=n>=5?"Tagapag-ingat ng Aral":n>=3?"Batang Hitik sa Aral":"Bagong Biyahero",tp=Object.entries(MQ.tally).sort((a,b)=>b[1]-a[1]);
-  const ready=MQ.w.trim().length>1&&MQ.s.trim().length>3&&MQ.m.trim().length>3,ta='style="width:100%;margin:6px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff6dc;color:#3a2a14;font:inherit"';
-  return top+`<div class="card" style="text-align:center"><div style="font-size:34px">🎉</div><b style="font-size:18px">${t}</b><div class="sub" style="margin-top:4px">Batanes stamp collected! You matched ${n} of 6 on the first try.${tp.length?" Your house says it most through "+esc(tp[0][0])+".":""}</div></div>`+
-  `<div class="card"><b>🎯 Your real-life mission</b><div class="sub" style="margin:6px 0 8px">Ask someone at home: <b>“What saying or lesson do you always tell me?”</b> Fill this in, then post it in the Facebook group with a photo of them or of the place where they say it.</div><label class="sub">Who always says it?</label><input id="mqw" maxlength="40" placeholder="Nanay, Lola Cora, Kuya Jun..." value="${esc(MQ.w)}"><label class="sub">The saying</label><textarea id="mqs" rows="2" ${ta}>${esc(MQ.s)}</textarea><label class="sub">What it means to you</label><textarea id="mqm" rows="3" ${ta}>${esc(MQ.m)}</textarea><button class="pri" data-mq="copy" ${ready?"":"disabled"}>Copy my post</button>${MQ.out?`<div class="sub" style="margin-top:8px">Press and hold the text, then tap Copy.</div><textarea readonly rows="6" ${ta}>${esc(MQ.out)}</textarea>`:""}</div>`+
-  `<a class="gold" href="${FB_URL}" target="_blank" rel="noopener">📘 Open the Facebook group</a><div class="sub" style="text-align:center;margin:10px 16px">Your game master adds your step after checking your post.</div><div class="row" style="margin:10px 16px"><button class="pri sp" data-mq="again">Play again</button></div>`}
- const c=MQC[MQ.i],b=MQ.bad[MQ.i]||[];
- if(MQ.stage===0)return top+`<div class="card"><div class="sub">Card ${MQ.i+1} of 6</div><div style="font-size:21px;font-weight:800;margin:6px 0 4px">${c.s}</div><div class="sub" style="margin-bottom:8px">What does it really mean?</div>${c.o.map((x,k)=>`<button class="q" data-mq="pick" data-i="${k}" ${b.includes(k)?'style="border-color:#c0392b;background:#fde4e0"':""}>${x}</button>`).join("")}${b.length?'<div class="sub" style="color:#c0392b;font-weight:700">Not quite. Try again.</div>':""}</div>`;
- if(MQ.stage===1)return top+`<div class="card"><div class="sub">Card ${MQ.i+1} of 6</div><div style="font-size:21px;font-weight:800;margin:6px 0 4px">${c.s}</div><div class="sub" style="margin-bottom:8px">Who says this the most in your house?</div><div class="gg">${MQW.map(w=>`<button class="gb" data-mq="who" data-w="${w}"><b>${w}</b></button>`).join("")}</div><div class="sub" style="margin-top:8px">Not in the list? Pick the closest one.</div></div>`;
- return top+`<div class="card"><div class="sub">Stamp earned ${c.e}</div><div style="font-size:21px;font-weight:800;margin:6px 0 8px">${c.s}</div><div style="border-left:4px solid #e69b12;padding-left:12px"><b>${c.o[c.a]}.</b><br>${c.t}</div><button class="pri" data-mq="next" style="margin-top:14px">${MQ.i===5?"Finish the cards":"Next card"}</button></div>`}
+ const q=qCur(),S=q.steps||[];
+ const bd=S.map((s,k)=>s.badge?{k,e:s.badge}:null).filter(Boolean);
+ const top=`<div class="card"><div class="row"><button class="pri" data-mq="exit">‹ Quests</button><div class="sp" style="text-align:center"><b>${esc(q.title)}</b><div class="sub">${esc(q.passport||"")}</div></div></div>${bd.length?`<div style="text-align:center;margin-top:8px">${bd.map(b=>`<span class="sl ${MQ.done[b.k]?"on":"off"}" style="--c:#ffd45c">${esc(b.e)}</span>`).join("")}</div>`:""}</div>`;
+ const ta='style="width:100%;margin:6px 0 10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff6dc;color:#3a2a14;font:inherit"';
+ if(MQ.i>=S.length){
+  const ch=S.map((s,k)=>s.type==="choice"?k:-1).filter(k=>k>=0),n=ch.filter(k=>MQ.first[k]).length;
+  const tt=(q.titles||[]).slice().sort((a,b)=>b.min-a.min).find(x=>n>=x.min),tp=Object.entries(MQ.tally).sort((a,b)=>b[1]-a[1]),m=q.mission;
+  let h=top+`<div class="card" style="text-align:center"><div style="font-size:34px">🎉</div><b style="font-size:18px">${esc(tt?tt.t:"Quest complete!")}</b><div class="sub" style="margin-top:4px">${ch.length?"You got "+n+" of "+ch.length+" right on the first try.":""}${tp.length?" Most picked: "+esc(tp[0][0])+".":""}</div></div>`;
+  if(m){h+=`<div class="card"><b>🎯 Your real-life mission</b><div class="sub" style="margin:6px 0 8px">${qHtml(m.intro)}</div>${(m.fields||[]).map((f,k)=>`<label class="sub">${esc(f.label)}</label>${f.multi?`<textarea id="mqf${k}" rows="3" ${ta}>${esc(MQ.f[k]||"")}</textarea>`:`<input id="mqf${k}" maxlength="${+f.max||80}" placeholder="${esc(f.placeholder||"")}" value="${esc(MQ.f[k]||"")}">`}`).join("")}<button class="pri" data-mq="copy" ${qReady(q)?"":"disabled"}>Copy my post</button>${MQ.out?`<div class="sub" style="margin-top:8px">Press and hold the text, then tap Copy.</div><textarea readonly rows="6" ${ta}>${esc(MQ.out)}</textarea>`:""}</div>`}
+  return h+`<a class="gold" href="${FB_URL}" target="_blank" rel="noopener">📘 Open the Facebook group</a><div class="sub" style="text-align:center;margin:10px 16px">Your game master adds your step after checking your post.</div><div class="row" style="margin:10px 16px"><button class="pri sp" data-mq="again">Play again</button></div>`}
+ const s=S[MQ.i],opts=s.options||[],cnt=`<div class="sub">Step ${MQ.i+1} of ${S.length}</div>`,ttl=s.title?`<div style="font-size:21px;font-weight:800;margin:6px 0 4px">${esc(s.title)}</div>`:"";
+ if(s.type==="choice"){
+  const b=MQ.bad[MQ.i]||[];
+  return top+`<div class="card">${cnt}${ttl}<div class="sub" style="margin-bottom:8px">${esc(s.ask||"")}</div>${opts.map((x,k)=>MQ.ok?`<div class="q ${k===s.answer?"done":""}" ${k===s.answer?"":'style="opacity:.5"'}>${esc(x)}</div>`:`<button class="q" data-mq="pick" data-i="${k}" ${b.includes(k)?'style="border-color:#c0392b;background:#fde4e0"':""}>${esc(x)}</button>`).join("")}${!MQ.ok&&b.length?'<div class="sub" style="color:#c0392b;font-weight:700">Not quite. Try again.</div>':""}${MQ.ok?`<div style="border-left:4px solid #e69b12;padding-left:12px;margin-top:10px">${s.badge?esc(s.badge)+" Stamp earned! ":""}${qHtml(s.explain)}</div><button class="pri" data-mq="next" style="margin-top:14px">Next</button>`:""}</div>`}
+ if(s.type==="poll")return top+`<div class="card">${cnt}${ttl}<div class="sub" style="margin-bottom:8px">${esc(s.ask||"")}</div><div class="gg">${opts.map((x,k)=>`<button class="gb" data-mq="poll" data-i="${k}"><b>${esc(x)}</b></button>`).join("")}</div>${s.note?`<div class="sub" style="margin-top:8px">${esc(s.note)}</div>`:""}</div>`;
+ return top+`<div class="card">${cnt}${ttl}<div>${qHtml(s.text)}</div><button class="pri" data-mq="next" style="margin-top:14px">${esc(s.button||"Next")}</button></div>`}
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest("[data-mq]");if(!b)return;const a=b.dataset.mq,c=MQC[MQ.i];
- if(a==="start"||a==="again"){Object.assign(MQ,{on:true,i:0,stage:0,first:[],bad:[],tally:{},stamps:0,w:"",s:"",m:"",out:""});mqSfx("tap")}
+ const b=e.target.closest&&e.target.closest("[data-mq]");if(!b)return;
+ const a=b.dataset.mq,q=qCur(),S=q.steps||[],s=S[MQ.i]||{},fresh={i:0,ok:false,first:{},bad:{},done:{},tally:{},f:[],out:""};
+ if(a==="start"){Object.assign(MQ,fresh,{on:true,qid:b.dataset.qid});mqSfx("tap")}
+ else if(a==="again"){Object.assign(MQ,fresh)}
  else if(a==="exit"){MQ.on=false;mqSfx("tap")}
- else if(a==="pick"){const k=+b.dataset.i;if(k===c.a){if(MQ.first[MQ.i]===undefined)MQ.first[MQ.i]=true;MQ.stage=1;mqSfx("ok")}else{if(MQ.first[MQ.i]===undefined)MQ.first[MQ.i]=false;(MQ.bad[MQ.i]=MQ.bad[MQ.i]||[]).push(k)}}
- else if(a==="who"){MQ.tally[b.dataset.w]=(MQ.tally[b.dataset.w]||0)+1;MQ.stamps=Math.max(MQ.stamps,MQ.i+1);MQ.stage=2;mqSfx("gem")}
- else if(a==="next"){MQ.i++;MQ.stage=0;if(MQ.i>=MQC.length)mqSfx("badge")}
+ else if(a==="pick"){const k=+b.dataset.i;if(k===s.answer){if(MQ.first[MQ.i]===undefined)MQ.first[MQ.i]=true;MQ.ok=true;MQ.done[MQ.i]=true;mqSfx(s.badge?"gem":"ok")}else{if(MQ.first[MQ.i]===undefined)MQ.first[MQ.i]=false;(MQ.bad[MQ.i]=MQ.bad[MQ.i]||[]).push(k)}}
+ else if(a==="poll"){const o=(s.options||[])[+b.dataset.i];if(o!==undefined)MQ.tally[o]=(MQ.tally[o]||0)+1;MQ.done[MQ.i]=true;MQ.i++;MQ.ok=false;mqSfx("tap");if(MQ.i>=S.length)mqSfx("badge")}
+ else if(a==="next"){MQ.done[MQ.i]=true;MQ.i++;MQ.ok=false;if(MQ.i>=S.length)mqSfx("badge")}
  else if(a==="copy"){
-  const q=MQ.s.trim().replace(/^[“"]|[”"]$/g,""),txt=`${MQ.w.trim()} always says: “${q}”\nIt means: ${MQ.m.trim()}\n\n(Photo of ${MQ.w.trim()} or the place where they say it)\n\n#NUEPYouthConnect #JourneyAcrossThePH #MondayQuest #KasabihanSaBahay`;
-  if(!(master||viewer)){try{localStorage.setItem(mqKey(),"1")}catch(x){}}
+  const m=q.mission||{},txt=String(m.template||"").replace(/\{(\d+)\}/g,(x,k)=>(MQ.f[k-1]||"").trim())+(m.hashtags?"\n\n"+m.hashtags:"");
+  if(!(master||viewer)){try{localStorage.setItem(qKey(q),"1")}catch(x){}}
   const fb=()=>{MQ.out=txt;render()};
   try{navigator.clipboard.writeText(txt).then(()=>{MQ.out="";toast("Copied! Paste it in the group and add your photo 📘");mqSfx("done")},fb)}catch(x){fb()}
   return}
  render();scrollTo(0,0)});
 document.addEventListener("input",e=>{
- const t=e.target;if(!t||!t.id||t.id.slice(0,2)!=="mq")return;
- if(t.id==="mqw")MQ.w=t.value;if(t.id==="mqs")MQ.s=t.value;if(t.id==="mqm")MQ.m=t.value;
- const bt=document.querySelector('[data-mq="copy"]');if(bt)bt.disabled=!(MQ.w.trim().length>1&&MQ.s.trim().length>3&&MQ.m.trim().length>3)});
+ const t=e.target;if(!t||!t.id||t.id.slice(0,3)!=="mqf")return;
+ MQ.f[+t.id.slice(3)]=t.value;
+ const bt=document.querySelector('[data-mq="copy"]');if(bt)bt.disabled=!qReady(qCur())});
+/* ===== Auto-sync (signed messages over ntfy) ===== */
+const SY={x:"K1zn7wOUuPWxxduGrOUiq4e7IC1AXvMbw-yHEK4XLeo",y:"grGpQ9COoHEOfGsto0kh3CcXRtx5tuPwpCpWuSHYFtI",key:""};
+try{SY.key=localStorage.getItem("nuep_synckey")||""}catch(e){}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const syOK=()=>!!(window.crypto&&crypto.subtle);
+const syAlg={name:"ECDSA",namedCurve:"P-256"},syH={name:"ECDSA",hash:"SHA-256"};
+const syPub=()=>crypto.subtle.importKey("jwk",{kty:"EC",crv:"P-256",x:SY.x,y:SY.y,ext:true},syAlg,false,["verify"]);
+const syPriv=k=>crypto.subtle.importKey("jwk",{kty:"EC",crv:"P-256",x:SY.x,y:SY.y,d:k,ext:true},syAlg,false,["sign"]);
+const syGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const sySet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+function syEnc(){const t=Date.now().toString(36),e=Object.entries(players).filter(([id])=>!isSt(id)).map(([id,p])=>{const w=Array.from({length:WEEKS},(_,i)=>{const a=p.weeks[i+1]||[];return(a[0]?1:0)|(a[1]?2:0)|(a[2]?4:0)|(a[3]?8:0)}).map(v=>v.toString(16)).join("").replace(/0+$/,""),j=p.jk||0,ix=NAMES.findIndex(n=>slug(n)===id);if(!w&&!j&&ix>=0&&!p.u)return null;return(ix>=0?ix.toString(36):"~"+encodeURIComponent(p.name))+":"+w+":"+j.toString(36)}).filter(Boolean);return"2."+t+";"+e.join(",")}
+async function syPush(manual){
+ if(!master||!SY.key){if(manual)toast("Add your sync key first 🔑");return}
+ if(!syOK()){toast("This browser can’t sign. Open the link in Chrome 🔑");return}
+ try{const d=syEnc(),sig=await crypto.subtle.sign(syH,await syPriv(SY.key),new TextEncoder().encode(d)),r=await fetch(cxUrl("prog"),{method:"POST",body:JSON.stringify({d,s:b64u(sig)})});
+  if(!r.ok)throw 0;sySet("nuep_syncpush",Date.now());dirty=false;sharedAt=Date.now();toast("Published to everyone ✅");
+  const ae=document.activeElement;if(!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render()}
+ catch(e){toast("Could not publish. Check internet or key 🔑")}}
+let syT=null;
+function syncSoon(){if(!master||!SY.key)return;clearTimeout(syT);syT=setTimeout(()=>syPush(false),2500)}
+async function syPull(){
+ if(master||!/^https?:/.test(location.protocol)||!syOK())return;
+ try{const tx=await fetch(cxUrl("prog")+"/json?poll=1&since=12h").then(r=>r.text()),c=[];
+  tx.split("\n").forEach(l=>{let o,m;try{o=JSON.parse(l)}catch(e){return}if(o.event!=="message")return;try{m=JSON.parse(o.message)}catch(e){return}if(!m||typeof m.d!=="string"||typeof m.s!=="string")return;const d=dec(m.d);if(d)c.push({d,m:o.message,s:m.s,raw:m.d})});
+  c.sort((a,b)=>b.d.t-a.d.t);const pk=await syPub();let best=null;
+  for(const x of c){let ok=false;try{ok=await crypto.subtle.verify(syH,pk,unb64u(x.s),new TextEncoder().encode(x.raw))}catch(e){}if(ok){best=x;break}}
+  if(best){const T=best.d.t;if(T>(+syGet("nuep_synct")||0)){const b=pjSig();apply(best.d);LASTT=Math.max(LASTT,T);sySet("nuep_synct",T);sySet("nuep_syncmsg",best.m);const d0=dirty;keep();dirty=d0;if(pjSig()!==b){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))toast("Progress updated 🔄");else render()}}}
+  else{const m=syGet("nuep_syncmsg");if(m&&Date.now()-(+syGet("nuep_syncrl")||0)>216e5){sySet("nuep_syncrl",Date.now());fetch(cxUrl("prog"),{method:"POST",body:m}).catch(()=>{})}}}
+ catch(e){}}
+function syCard(){
+ const on=!!SY.key,lp=+syGet("nuep_syncpush")||0;
+ return `<div class="card"><b>🔄 Auto-sync to everyone</b><div class="sub" style="margin:4px 0 10px">${on?"ON. When you save steps, the app publishes them by itself. Everyone gets them within about a minute of opening the normal link."+(lp?" Last published "+new Date(lp).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":""):"Paste your sync key once on this phone to turn it on."}</div>${on?'<button class="pri" data-sy="push">Publish now</button> <button data-sy="off" style="background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink)">Remove key</button>':'<input id="syk" placeholder="Paste sync key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri" data-sy="save" style="margin-top:8px">Turn on auto-sync</button>'}</div>`}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest&&e.target.closest("[data-sy]");if(!b)return;const a=b.dataset.sy;
+ if(a==="push")syPush(true);
+ else if(a==="off"){SY.key="";try{localStorage.removeItem("nuep_synckey")}catch(x){}toast("Auto-sync off");render()}
+ else if(a==="save"){
+  const v=(document.getElementById("syk")||{}).value;const k=(v||"").trim();
+  if(!syOK()){toast("This browser can’t sign. Open the link in Chrome 🔑");return}
+  try{const sig=await crypto.subtle.sign(syH,await syPriv(k),new TextEncoder().encode("t")),ok=await crypto.subtle.verify(syH,await syPub(),sig,new TextEncoder().encode("t"));
+   if(!ok)throw 0;SY.key=k;sySet("nuep_synckey",k);toast("Auto-sync is ON ✅");render()}
+  catch(x){toast("That key doesn’t look right 🔑")}}});
+setTimeout(syPull,2500);setInterval(syPull,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syPull()});
+setTimeout(()=>{if(master&&SY.key&&Date.now()-(+syGet("nuep_syncpush")||0)>216e5)syPush(false)},5000);
 function view(){
- if(tab==="map")return header()+`<div class="mapwrap">${mapSVG()}</div><div class="card" id="info"><b>Our Journey</b> · ${plist().length} adventurers · ${plist().reduce((a,q)=>a+q.s,0)} total steps<br><span class="sub">Tap a traveller or a destination on the map.</span></div>`+(STF()?staffFoot():"");
+ if(tab==="map")return header()+`<div class="mapwrap">${mapSVG()}</div><div class="card" id="info"><b>Our Journey</b> · ${plist().length} adventurers · ${plist().filter(q=>q.s>0).length} on the move · ${plist().reduce((a,q)=>a+q.s,0)} total steps<br><span class="sub">Tap a traveller or a destination on the map.</span></div>`+(STF()?staffFoot():"");
  if(tab==="quest"){const T=(master||viewer)?players[mp]:me;if(!T)return"";if(MQ.on)return mqView();const c=curWeek(),a=(T.weeks&&T.weeks[wk])||[0,0,0,0],n=a.filter(Boolean).length,ws=Math.min(5,n+(n===4?1:0));
   let h=`<a class="gold" href="${FB_URL}" target="_blank" rel="noopener">📘 Submit your quest on Facebook</a>`+((master||viewer)?`<div class="card"><div class="sub">${master?"Updating progress for":"Viewing progress of"}</div><select id="mp" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit">${plist().map(q=>`<option value="${q.id}" ${q.id===mp?"selected":""}>${esc(q.p.name)} (${q.s} steps)</option>`).join("")}</select></div>`:"")+mqCard()+header(T)+`<div class="card"><div class="row"><button class="pri" data-w="-1" ${wk<=1?"disabled":""}>‹</button><div class="sp" style="text-align:center"><b>Week ${wk}</b><div class="sub">${wk===c?"This week":wk>c?"Not open yet":"Past week"} · ${ws}/5 steps</div></div><button class="pri" data-w="1" ${wk>=WEEKS?"disabled":""}>›</button></div>`;
   if(c===0)h+=`<p class="sub" style="text-align:center">Quests open Dec 7, 2026 – ${Math.max(0,Math.ceil((START-Date.now())/864e5))} days to go! 🎒</p>`;
@@ -365,7 +425,7 @@ function view(){
  if(master)h+=`<div style="margin-top:12px"><input id="newp" maxlength="24" placeholder="Add participant name"><button class="pri" id="addp">Add participant</button></div>`;
  h+="</div>";
  if(master)h+=`<div class="card"><b>📤 Share progress</b><div class="sub" style="margin:4px 0 10px">Tap Copy link and post it in the group. The code below is only for other admins and your own backup.</div><button class="pri" id="cplink">Copy link</button> <button class="pri" id="cpcode" style="background:var(--gold)">Copy admin code</button><textarea id="code" readonly rows="3" style="width:100%;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:11px">${enc()}</textarea></div>`;
- if(master)h+=pjCard();if(master)h+=adminCard();
+ if(master)h+=syCard();if(master)h+=pjCard();if(master)h+=adminCard();
  h+=`<div class="sub" style="text-align:center;margin:10px 16px"><a href="#" id="sw" style="color:var(--accent)">Not you? Switch</a> · <a href="#" id="hv" style="color:var(--accent)">Got an update code?</a> · <a href="#" id="gm" style="color:var(--accent)">${master||viewer?"Exit":"🔒"} ${viewer?"admin view":"Game master"}</a></div>`;
  if(open==="code")h+=`<div class="card"><b>Paste update code or link</b><input id="cin" placeholder="Paste here"><button class="pri" id="capply">Apply update</button></div>`;
  if(open==="pin")h+=`<div class="card"><b>Admin PIN</b><input id="pin" type="password" placeholder="PIN"><button class="pri" id="pgo">Unlock</button></div>`;
