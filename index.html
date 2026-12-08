@@ -157,7 +157,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function steps(p){let t=0;const w=(p&&p.weeks)||{};for(const k in w){const a=w[k]||[];const n=a.filter(Boolean).length;t+=Math.min(5,n+(n===4?1:0))}return Math.min(60,t)}
 function curWeek(){const d=Math.floor((Date.now()-START)/864e5);return d<0?0:Math.min(WEEKS,Math.floor(d/7)+1)}
 function pos(s){const f=Math.min(s,60)/5,i=Math.min(Math.floor(f),11),t=f-i,a=ROUTE[i],b=ROUTE[i+1];return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
-function loc(s){const i=Math.floor(Math.min(s,60)/5);return i===0?"Basecamp":s>=60?"Mt. Apo Summit 🏔️":"Heading to "+D[i].name}
+function loc(s){const i=Math.floor(Math.min(s,60)/5);return s<=0?"Basecamp":s>=60?"Mt. Apo Summit 🏔️":"Heading to "+D[i].name}
 function col(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
 const STAFF={sam:["Sam","Admin"],richard:["Richard","Master"],jhon:["Jhon","Admin"],tin:["Tin","Admin"]};
@@ -302,7 +302,7 @@ function statusBar(){const f=x=>new Date(x).toLocaleTimeString([],{hour:"2-digit
 function link0(){return""}
 function myS(){return steps(me)}
 function pickHTML(L){return `<div class="modal"><div class="card" style="margin:0;width:100%;max-width:380px;max-height:85vh;overflow:auto"><h1>Welcome, Adventurer! 🎒</h1><p class="sub">Who are you? Tap your name to see your journey.</p>${L.filter(q=>!isSt(q.id)).map(q=>`<button class="q" data-pick="${q.id}">${avH(q.p,q.id)}<b>${esc(q.p.name)}</b></button>`).join("")}<div class="sub" style="text-align:center;margin:14px 0 2px"><b>🧭 NUEP Team</b></div>${L.filter(q=>isSt(q.id)).map(q=>`<button class="q" data-pick="${q.id}">${avH(q.p,q.id)}<span><b>${esc(q.p.name)}</b><br><span class="sub">${STAFF[q.id][1]}</span></span></button>`).join("")}<div class="sub" style="text-align:center;margin-top:12px"><a href="#" id="adm0" style="color:var(--accent)">🔒 I'm an admin</a></div><div id="pbox" style="display:none"><input id="pin0" type="password" placeholder="Admin PIN"><button class="pri" id="pgo0">Unlock</button></div></div></div>`}
-function hdr(){const e=document.querySelector("header .sub");if(!e)return;const f=LASTT?new Date(LASTT).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";e.textContent="Journey Across the Philippines · v19 🔎🔄📖💬🎵🎮"+(LASTT&&!master?" · Progress as of "+f:"")+(viewer?" · Admin (view only)":"")+(STF()?" · NUEP Team · "+STAFF[uid][1]:"")}
+function hdr(){const e=document.querySelector("header .sub");if(!e)return;const f=LASTT?new Date(LASTT).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";e.textContent="Journey Across the Philippines · v21 🎉🔎🔄📖💬🎵🎮"+(LASTT&&!master?" · Progress as of "+f:"")+(viewer?" · Admin (view only)":"")+(STF()?" · NUEP Team · "+STAFF[uid][1]:"")}
 /* ===== Quests (content loads from quests.json) ===== */
 const QDEF={"quests":[{"id":"w1-wed-kardec","day":"Wednesday","emoji":"🎬","color":"#7c3aed","title":"Sino si Allan Kardec?","unlocks":"2026-12-09","intro":"Watch the lesson, then answer the questions to complete the quest.","note":"1. Tap the button below.\n2. Watch and listen to the lesson. You can replay it before the quiz.\n3. Take the 5-question quiz. You need 4 out of 5 to pass, and you get a 2nd chance.\n4. Use your exact Facebook name when it asks.","button":"▶ Start the lesson & quiz","url":"https://paanoba1185-tech.github.io/NUEP-Youth-Connect-Journey/Sino%20si%20Allan%20Kardec.html","viaApp":true}]};
 let QJ=QDEF,QS=JSON.stringify(QDEF),QT=0;
@@ -439,6 +439,23 @@ function pfCard(){
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.id)return;if(t.id==="pfn")PF.n=t.value;else if(t.id==="pfc")PF.c=t.value})
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="pfj")PF.j=e.target.value});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pf]");if(!b)return;PF.res=pfCheck(PF.n,PF.c,PF.j);render()});
+/* ===== Step-gained popup (shows after login until they tap it) ===== */
+const spKey=()=>"nuep_sp_"+uid;
+function checkStepPopup(n){
+ if(!me||master||viewer||STF())return;
+ const s=steps(me);let old=0;try{old=+localStorage.getItem(spKey())||0}catch(e){}
+ if(s<=old)return;
+ if(document.querySelector(".cel,.splash,.modal")){if((n||0)<8)setTimeout(()=>checkStepPopup((n||0)+1),1500);return}
+ const d=s-old,i=Math.floor(s/5),hit=i>Math.floor(old/5),nm=x=>D[x].name.split(" – ")[0],left=5*(i+1)-s;
+ let em,t,sub,k;
+ if(s>=60){em="🏔️";t="You reached the SUMMIT!";sub="Mt. Apo Summit · "+s+" steps. Legend!";k="crown"}
+ else if(hit){em="📍";t="You reached "+nm(i-1)+"!";sub=s+" steps · Next stop: "+nm(i)+" ("+left+" more step"+(left>1?"s":"")+")";k="gem"}
+ else{em="🎉";t="You gained "+d+" step"+(d>1?"s":"")+"!";sub="You now have "+s+" step"+(s>1?"s":"")+". "+loc(s)+" · "+left+" more to the next stop.";k="badge"}
+ celebrate(em,t,sub,k);
+ const o=document.body.lastElementChild,b=o&&o.querySelector("button");
+ if(b)b.addEventListener("click",()=>{try{localStorage.setItem(spKey(),s)}catch(e){}});
+}
+{const _cc=checkCelebrate;checkCelebrate=function(){_cc.apply(this,arguments);try{setTimeout(checkStepPopup,700)}catch(e){}}}
 function view(){
  if(tab==="map")return header()+`<div class="mapwrap">${mapSVG()}</div><div class="card" id="info"><b>Our Journey</b> · ${plist().length} adventurers · ${plist().filter(q=>q.s>0).length} on the move · ${plist().reduce((a,q)=>a+q.s,0)} total steps<br><span class="sub">Tap a traveller or a destination on the map.</span></div>`+(STF()?staffFoot():"");
  if(tab==="quest"){const T=(master||viewer)?players[mp]:me;if(!T)return"";if(MQ.on)return mqView();const c=curWeek(),a=(T.weeks&&T.weeks[wk])||[0,0,0,0],n=a.filter(Boolean).length,ws=Math.min(5,n+(n===4?1:0));
