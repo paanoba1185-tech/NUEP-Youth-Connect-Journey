@@ -1,17 +1,43 @@
 {
  "quests": [
   {
-   "id": "w1-wed-kardec",
-   "day": "Wednesday",
-   "emoji": "🎬",
-   "color": "#7c3aed",
-   "title": "Sino si Allan Kardec?",
-   "unlocks": "2026-12-09",
-   "intro": "Watch the lesson, then answer the questions to complete the quest.",
-   "note": "1. Tap the button below.\n2. Watch and listen to the lesson. You can replay it before the quiz.\n3. Take the 5-question quiz. You need 4 out of 5 to pass, and you get a 2nd chance.\n4. Use your exact Facebook name when it asks.",
-   "button": "▶ Start the lesson & quiz",
-   "url": "https://paanoba1185-tech.github.io/NUEP-Youth-Connect-Journey/Sino%20si%20Allan%20Kardec.html",
-   "viaApp": true
+   "id": "w1-fri-light",
+   "day": "Friday",
+   "emoji": "📖",
+   "color": "#eab308",
+   "title": "Shine Your Light",
+   "unlocks": "2026-12-11",
+   "proof": true,
+   "intro": "Read the verse, then write your reflection here in the app.",
+   "note": "1. Tap Play the quest.\n2. Read the verse slowly, twice.\n3. Answer all the boxes.\n4. Tap Copy my post, then paste it in the Facebook group. Keep the Code, it is your proof.\n⏰ Deadline: Saturday, 11:59 PM",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Matthew 5:16 (WEB)",
+     "text": "“Even so, let your light shine before men, that they may see your good works and glorify your Father who is in heaven.”\n\nKayouth Connect, hindi kailangang malaki ang ilaw para makita. 💛",
+     "button": "I have read it"
+    }
+   ],
+   "mission": {
+    "title": "✍️ Your reflection",
+    "intro": "Sagutin ang lahat bago kopyahin ang post.",
+    "fields": [
+     {
+      "label": "Anong word o phrase ang tumatak sa’yo, at bakit?",
+      "multi": true
+     },
+     {
+      "label": "Kailan may nagsilbing light sa buhay mo?",
+      "multi": true
+     },
+     {
+      "label": "Light Challenge: anong mabuting bagay ang ginawa mo ngayon?",
+      "multi": true
+     }
+    ],
+    "template": "📖 FRIDAY QUEST: Shine Your Light (Matthew 5:16)\n\n💬 Tumatak sa akin: {1}\n\n🕯️ Light sa buhay ko: {2}\n\n🌟 Light Challenge ko: {3}",
+    "hashtags": "#NUEPYouthConnect #FridayQuest #ShineYourLight"
+   }
   }
  ]
 }
