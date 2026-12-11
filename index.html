@@ -457,7 +457,7 @@ const mpFmt=d=>d.toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"
 const mpQuest=i=>(typeof QUESTS!=="undefined"&&QUESTS[i%4]?QUESTS[i%4].n:MPQ[i%4]+" quest");
 const mpDay=i=>i<0?"":mpFmt(mpDate(i))+" · "+mpQuest(i);
 const mpImg=(x,y,r,q,n)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col(q.id)}"/><text x="${x}" y="${(+y+r*.35).toFixed(1)}" font-size="${(r*.9).toFixed(1)}" fill="#fff" text-anchor="middle" font-weight="700">${esc(((q.p&&q.p.name)||"?")[0].toUpperCase())}</text>${imgG(x,y,r,iu(q.p),n)}`;
-const mpNo=q=>mpLast(q.p)%4+1;
+const mpNo=q=>((q.p.weeks||{})[Math.floor(mpLast(q.p)/4)+1]||[]).filter(Boolean).length;
 function mapPeople(my){
  const pl=plist(),act=pl.filter(q=>q.s>0),zer=pl.filter(q=>q.s<1);
  const c0={x:ROUTE[0].x,y:ROUTE[0].y-11},zl=zer.filter(q=>q.id!==uid).map(q=>q.id),zp={};
@@ -488,7 +488,7 @@ function mapPeople(my){
 function mapLegend(){
  const row=(b,t,s)=>`<div style="display:flex;align-items:center;gap:12px;padding:5px 0">${b}<div><b>${t}</b>${s?`<div class="sub">${s}</div>`:""}</div></div>`,
   c=(sty,n)=>`<div style="flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;${sty}">${n}</div>`;
-   return `<div class="card" style="padding:8px 14px">${row(c("background:#ffd45c;color:#3a2200;box-shadow:0 0 0 3px #fff3b0,0 0 14px #ffd45c","#"),"Glowing","(Did the latest quest)")}${row(c("background:#fff;color:#1f5fa8;border:3px solid #2f8fe8","#"),"Not glowing","(Latest quest not yet recorded)")}<div class="sub">The number is the last quest each one completed this week.</div></div>`}
+   return `<div class="card" style="padding:8px 14px">${row(c("background:#ffd45c;color:#3a2200;box-shadow:0 0 0 3px #fff3b0,0 0 14px #ffd45c","#"),"Glowing","(Did the latest quest)")}${row(c("background:#fff;color:#1f5fa8;border:3px solid #2f8fe8","#"),"Not glowing","(Latest quest not yet recorded)")}<div class="sub">The number is how many quests each one completed this week.</div></div>`}
 (function(){const st=document.createElement("style");st.textContent=`.mps{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}.mps .bx{background:var(--card);color:var(--ink);width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:78vh;display:flex;flex-direction:column;animation:mpup .25s ease-out}@keyframes mpup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}.mps .hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}.mps .nb{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;border:3px solid #fff3b0}.mps .ls{overflow:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}.mps .rw{display:flex;align-items:center;gap:12px;padding:8px 2px;border-top:1px solid var(--line)}.mps .rw img,.mps .mfb{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}`;document.head.appendChild(st)})();
 function mpOpen(h){let el=document.getElementById("mps");if(el)el.remove();el=document.createElement("div");el.id="mps";el.className="mps";el.innerHTML=`<div class="bx">${h}<button class="pri" data-mpx style="width:100%;margin-top:12px">Close</button></div>`;document.body.appendChild(el);el.addEventListener("click",e=>{if(e.target===el||(e.target.closest&&e.target.closest("[data-mpx]")))el.remove()})}
 const mpHd=(n,bg,fg,t,s)=>`<div class="hd"><div class="nb" style="background:${bg};color:${fg}">${n}</div><div style="min-width:0"><b style="font-size:18px">${esc(t)}</b><div class="sub">${esc(s)}</div></div></div>`;
@@ -497,7 +497,7 @@ document.addEventListener("click",e=>{
  const g=e.target.closest&&e.target.closest("[data-sub]");if(!g)return;
  const v=g.dataset.sub,L=plist(),nm=q=>String((q.p&&q.p.name)||q.id);try{sfx("tap")}catch(x){}
  if(v==="c"){const m=L.filter(q=>MPV.old.includes(q.id)).sort((a,b)=>mpLast(b.p)-mpLast(a.p)||nm(a).localeCompare(nm(b)));mpOpen(mpHd("1","#fff","#1f5fa8","Earlier submissions",m.length+" participant"+(m.length===1?"":"s")+" · before the latest quest day")+`<div class="ls">${m.map(mpRow).join("")}</div>`)}
- else if(v.slice(0,2)==="g:"){const q=L.find(x=>x.id===v.slice(2));if(!q)return;mpOpen(mpHd(mpNo(q),"#ffd45c","#3a2200","Quest "+mpNo(q),"Latest: "+mpDay(mpLast(q.p)))+`<div class="ls">${mpRow(q)}</div>`)}
+ else if(v.slice(0,2)==="g:"){const q=L.find(x=>x.id===v.slice(2));if(!q)return;mpOpen(mpHd(mpNo(q),"#ffd45c","#3a2200",mpNo(q)+" quest"+(mpNo(q)===1?"":"s")+" done this week","Latest: "+mpDay(mpLast(q.p)))+`<div class="ls">${mpRow(q)}</div>`)}
  else if(v==="n"&&MPV.next>=0){mpOpen(mpHd("3","#fff","#2b3a55","Next quest day","Opens "+mpFmt(mpDate(MPV.next))+" · "+mpQuest(MPV.next))+`<div class="sub" style="padding:6px 2px">Submit this quest and your bubble will glow here.</div>`)}
 });
 function view(){
