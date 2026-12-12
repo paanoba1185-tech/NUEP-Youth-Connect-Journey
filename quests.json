@@ -38,6 +38,51 @@
     "template": "📖 FRIDAY QUEST: Shine Your Light (Matthew 5:16)\n\n💬 Tumatak sa akin: {1}\n\n🕯️ Light sa buhay ko: {2}\n\n🌟 Light Challenge ko: {3}",
     "hashtags": "#NUEPYouthConnect #FridayQuest #ShineYourLight"
    }
+  },
+  {
+   "id": "w1-sun-message",
+   "day": "Sunday",
+   "emoji": "💌",
+   "color": "#a855f7",
+   "title": "A Message to Someone",
+   "unlocks": "2026-12-13",
+   "proof": true,
+   "intro": "Gawing mensahe para sa iba ang natutunan mo sa Sunday Session.",
+   "note": "1. Tap Play the quest.\n2. Basahin ang challenge at ang mga dapat nasa mensahe.\n3. Isulat ang mensahe mo (8 hanggang 15 sentences).\n4. Tap Copy my post, saka i-paste sa Facebook group. Keep the Code, iyan ang proof mo.\n⏰ Deadline: Sunday, 10:00 PM",
+   "steps": [
+    {
+     "type": "text",
+     "title": "Sharing the Light Through Words",
+     "text": "Sa Sunday Session, may mga aral at inspirational message kang natanggap. Ngayon, gawin natin itong regalo para sa iba. 💛\n\nIsipin ang isang taong may pinagdadaanan. Maaaring nanghihina siya, nalilito, nag-aalala, o nawawalan ng pag-asa. Paano mo siya mapapalakas gamit ang natutunan mo ngayong Sunday?",
+     "button": "Next"
+    },
+    {
+     "type": "text",
+     "title": "🎯 Your mission",
+     "text": "1. Pumili ng isang aral o inspirational message mula sa Sunday Session.\n2. Isipin ang taong makikinabang dito. Hindi mo kailangang sabihin kung sino siya.\n3. Sumulat ng personal na mensahe o liham para sa kanya.\n4. Ipaliwanag kung paano siya matutulungan ng aral na iyon.",
+     "button": "Next"
+    },
+    {
+     "type": "text",
+     "title": "📝 Dapat may laman ang mensahe mo",
+     "text": "💬 Mainit na pambungad, halimbawa: “Mahal kong kaibigan...”\n📖 Ang aral na natutunan mo sa session\n🔗 Koneksyon ng aral sa sitwasyon niya\n🌱 Payo o salita ng lakas ng loob\n🤍 Makabuluhang pangwakas\n\n📌 8 hanggang 15 sentences. Sa sarili mong salita. Huwag banggitin ang tunay na pangalan ng taong pinatutungkulan.",
+     "button": "I’m ready to write"
+    }
+   ],
+   "mission": {
+    "title": "✍️ Isulat ang mensahe mo",
+    "intro": "Huwag lang ibuod ang lesson. Gawin itong mensaheng makakatulong sa taong babasa.\n\nBago mag-copy, tanungin ang sarili: Naintindihan ko ba ang aral? Nakakonekta ko ba ito sa totoong buhay? Makakatulong ba ito sa babasa?",
+    "fields": [
+     {
+      "label": "Ang mensahe ko (8 hanggang 15 sentences)",
+      "multi": true,
+      "minSent": 8,
+      "maxSent": 15
+     }
+    ],
+    "template": "💌 SUNDAY QUEST: A Message to Someone\n\n{1}",
+    "hashtags": "#NUEPYouthConnect #SundayQuest #AMessageToSomeone"
+   }
   }
  ]
 }
