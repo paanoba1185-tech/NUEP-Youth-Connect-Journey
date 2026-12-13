@@ -1,88 +1,29 @@
 {
  "quests": [
   {
-   "id": "w1-fri-light",
-   "day": "Friday",
-   "emoji": "📖",
-   "color": "#eab308",
-   "title": "Shine Your Light",
-   "unlocks": "2026-12-11",
-   "proof": true,
-   "intro": "Read the verse, then write your reflection here in the app.",
-   "note": "1. Tap Play the quest.\n2. Read the verse slowly, twice.\n3. Answer all the boxes.\n4. Tap Copy my post, then paste it in the Facebook group. Keep the Code, it is your proof.\n⏰ Deadline: Saturday, 11:59 PM",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Matthew 5:16 (WEB)",
-     "text": "“Even so, let your light shine before men, that they may see your good works and glorify your Father who is in heaven.”\n\nKayouth Connect, hindi kailangang malaki ang ilaw para makita. 💛",
-     "button": "I have read it"
-    }
-   ],
-   "mission": {
-    "title": "✍️ Your reflection",
-    "intro": "Sagutin ang lahat bago kopyahin ang post.",
-    "fields": [
-     {
-      "label": "Anong word o phrase ang tumatak sa’yo, at bakit?",
-      "multi": true
-     },
-     {
-      "label": "Kailan may nagsilbing light sa buhay mo?",
-      "multi": true
-     },
-     {
-      "label": "Light Challenge: anong mabuting bagay ang ginawa mo ngayon?",
-      "multi": true
-     }
-    ],
-    "template": "📖 FRIDAY QUEST: Shine Your Light (Matthew 5:16)\n\n💬 Tumatak sa akin: {1}\n\n🕯️ Light sa buhay ko: {2}\n\n🌟 Light Challenge ko: {3}",
-    "hashtags": "#NUEPYouthConnect #FridayQuest #ShineYourLight"
-   }
+   "id": "w1-wed-kardec",
+   "day": "Wednesday",
+   "emoji": "🎬",
+   "color": "#7c3aed",
+   "title": "Sino si Allan Kardec?",
+   "unlocks": "2026-12-09",
+   "intro": "Watch the lesson, then answer the questions to complete the quest.",
+   "note": "1. Tap the button below.\n2. Watch and listen to the lesson. You can replay it before the quiz.\n3. Take the 5-question quiz. You need 4 out of 5 to pass, and you get a 2nd chance.\n4. Use your exact Facebook name when it asks.",
+   "button": "▶ Start the lesson & quiz",
+   "url": "https://paanoba1185-tech.github.io/NUEP-Youth-Connect-Journey/Sino%20si%20Allan%20Kardec.html",
+   "viaApp": true
   },
   {
-   "id": "w1-sun-message",
-   "day": "Sunday",
-   "emoji": "💌",
-   "color": "#a855f7",
-   "title": "A Message to Someone",
-   "unlocks": "2026-12-13",
-   "proof": true,
-   "intro": "Gawing mensahe para sa iba ang natutunan mo sa Sunday Session.",
-   "note": "1. Tap Play the quest.\n2. Basahin ang challenge at ang mga dapat nasa mensahe.\n3. Isulat ang mensahe mo (8 hanggang 15 sentences).\n4. Tap Copy my post, saka i-paste sa Facebook group. Keep the Code, iyan ang proof mo.\n⏰ Deadline: Sunday, 10:00 PM",
-   "steps": [
-    {
-     "type": "text",
-     "title": "Sharing the Light Through Words",
-     "text": "Sa Sunday Session, may mga aral at inspirational message kang natanggap. Ngayon, gawin natin itong regalo para sa iba. 💛\n\nIsipin ang isang taong may pinagdadaanan. Maaaring nanghihina siya, nalilito, nag-aalala, o nawawalan ng pag-asa. Paano mo siya mapapalakas gamit ang natutunan mo ngayong Sunday?",
-     "button": "Next"
-    },
-    {
-     "type": "text",
-     "title": "🎯 Your mission",
-     "text": "1. Pumili ng isang aral o inspirational message mula sa Sunday Session.\n2. Isipin ang taong makikinabang dito. Hindi mo kailangang sabihin kung sino siya.\n3. Sumulat ng personal na mensahe o liham para sa kanya.\n4. Ipaliwanag kung paano siya matutulungan ng aral na iyon.",
-     "button": "Next"
-    },
-    {
-     "type": "text",
-     "title": "📝 Dapat may laman ang mensahe mo",
-     "text": "💬 Mainit na pambungad, halimbawa: “Mahal kong kaibigan...”\n📖 Ang aral na natutunan mo sa session\n🔗 Koneksyon ng aral sa sitwasyon niya\n🌱 Payo o salita ng lakas ng loob\n🤍 Makabuluhang pangwakas\n\n📌 8 hanggang 15 sentences. Sa sarili mong salita. Huwag banggitin ang tunay na pangalan ng taong pinatutungkulan.",
-     "button": "I’m ready to write"
-    }
-   ],
-   "mission": {
-    "title": "✍️ Isulat ang mensahe mo",
-    "intro": "Huwag lang ibuod ang lesson. Gawin itong mensaheng makakatulong sa taong babasa.\n\nBago mag-copy, tanungin ang sarili: Naintindihan ko ba ang aral? Nakakonekta ko ba ito sa totoong buhay? Makakatulong ba ito sa babasa?",
-    "fields": [
-     {
-      "label": "Ang mensahe ko (8 hanggang 15 sentences)",
-      "multi": true,
-      "minSent": 8,
-      "maxSent": 15
-     }
-    ],
-    "template": "💌 SUNDAY QUEST: A Message to Someone\n\n{1}",
-    "hashtags": "#NUEPYouthConnect #SundayQuest #AMessageToSomeone"
-   }
+   "id": "w2-mon-nevergiveup",
+   "day": "Monday",
+   "emoji": "🌟",
+   "color": "#f59e0b",
+   "title": "Never Give Up!",
+   "unlocks": "2026-12-14",
+   "intro": "Watch this short motivational video, then share your reflection.",
+   "note": "🎬 Watch and reflect!\n1. Tap the button below and watch the short motivational video.\n2. 📝 Share your reflection in at least 8 sentences: What lesson did you learn from the video, and how can you apply it to your everyday life?\n\nRemember, Adventurers: Success comes to those who keep trying. Never give up! 💪\n\n#YouthConnect #MondayQuest #NeverGiveUp",
+   "button": "▶ Watch the video",
+   "url": "https://youtu.be/0XWzqUptsYU"
   }
  ]
 }
