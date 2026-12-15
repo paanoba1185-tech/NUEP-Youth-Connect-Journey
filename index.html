@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NUEP Youth Connect – Journey Across the Philippines</title>
+<script>if(/[?&]watch(=|&|$)/.test(location.search)||location.hash==="#watch"){document.documentElement.className="watch";document.title="Live Journey Map"}</script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f1ea;--card:#fff;--ink:#1d2a2f;--mute:#6b7a80;--line:#e2ddd0;--sea:#cfe6ee;--land:#dcd6bf;--accent:#0f766e;--gold:#d99a1e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1d;--card:#182428;--ink:#eef3f1;--mute:#93a5aa;--line:#2a3a3f;--sea:#12303a;--land:#2c3a33;--accent:#2dd4bf;--gold:#f2b84b;color-scheme:dark}}
@@ -143,6 +144,14 @@ svg.gm{width:var(--z);height:var(--z)}
 .c4c{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none}
 .c4c i{display:block;aspect-ratio:1;border-radius:50%;background:#e8eefc}.c4c i.r{background:#e63946}.c4c i.y{background:#ffd23f}.c4c i.l{box-shadow:0 0 0 3px #fff}
 .fr{margin:10px 16px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card)}.frh{background:linear-gradient(#1e88e5,#1565c0);color:#fff;font-weight:700;padding:8px 12px}.frb{padding:12px}.t8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.t8 button{border:0;background:none;color:var(--ink);font:inherit;font-size:11px;text-align:center;padding:0}.t8 .av{width:100%;height:auto;aspect-ratio:1;border-radius:10px;font-size:22px}.frbig .av{width:96px;height:96px;font-size:40px;border-radius:12px}
+html.watch .splash,html.watch #nav,html.watch header,html.watch .sndb,html.watch [id^=cx],html.watch .cel{display:none!important}
+html.watch body{max-width:none;margin:0;padding:0;overflow:hidden;background:linear-gradient(#86d3f5,#2b8fd0)}
+html.watch #app{padding:0;max-width:none;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column}
+html.watch .wtop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:#6b4220;color:#ffe08a;font-weight:800;font-size:15px;border-bottom:3px solid #3d2410}
+html.watch .wtop span{font-size:12px;color:#f3dcae;white-space:nowrap}
+html.watch .wmap{flex:1;min-height:0;display:flex;justify-content:center}
+html.watch .wmap svg{height:100%;width:auto;max-width:100%;display:block}
+html.watch .wleg{padding:6px 12px;background:#6b4220;color:#f3dcae;font-size:12px;text-align:center;border-top:3px solid #3d2410}
 </style></head><body>
 <header><h1>🧭 NUEP Youth Connect · Season 3</h1><div class="sub">Journey Across the Philippines · Batanes to Mt. Apo</div></header>
 <main id="app"></main>
@@ -578,7 +587,10 @@ function render(){
  const pg=$("#pgo");if(pg)pg.onclick=()=>{const r=roleOf($("#pin").value);if(r)setRole(r);else toast("Wrong PIN")};
  on("[data-p]",g=>g.onclick=()=>{sfx("steps");const q=players[g.dataset.p];if(!q)return;const s=steps(q);$("#info").innerHTML=`<b>${esc(q.name)}</b>${g.dataset.p===uid?' <span class="tag">you</span>':""}<div class="sub">${s} steps · ${cryS(q)} ${cryP(q).length}/4 crystals · ${loc(s)}</div>`});
  on("[data-d]",g=>g.onclick=()=>{sfx("whoosh");const d=D[+g.dataset.d],n=plist().filter(q=>q.s>=d.at).length;$("#info").innerHTML=`<b>${d.ms?gem(CR[d.ms-1],18):"📍"} ${esc(d.name)}</b><div class="sub">${d.ms?(d.ms===4?"🏆 Grand Finale · Golden Crystal 💛 + the Crown 👑":"⭐ Milestone "+d.ms+" · "+CR[d.ms-1].n+" "+gem(CR[d.ms-1],16)+" · reward 🎁"):"Destination "+(d.i+1)} · unlocks at ${d.at} steps · ${n} adventurer${n===1?"":"s"} have arrived</div>`})}
-init();render();pullProgress();setInterval(pullProgress,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullProgress()});
+const WATCH=document.documentElement.classList.contains("watch");
+function watchPaint(){const el=document.getElementById("app");if(!el)return;const t=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ el.innerHTML=`<div class="wtop"><b>🗺️ NUEP Youth Connect · Live Journey Map</b><span>🔄 ${t}</span></div><div class="wmap">${mapSVG()}</div><div class="wleg">✨ Glowing &amp; bouncing = earned a step in the latest quest · the number above each head = their steps · updates by itself</div>`}
+init();if(WATCH){render=watchPaint;watchPaint();setInterval(()=>{pullProgress();syPull();watchPaint()},20000)}else render();pullProgress();setInterval(pullProgress,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullProgress()});
 const bm=document.createElement("button"),bf=document.createElement("button");bm.className="sndb";bf.className="sndb";bm.style.right="56px";bm.setAttribute("aria-label","Music");bf.setAttribute("aria-label","Sound effects");
 const updSnd=()=>{bm.textContent="🎵";bf.textContent="🔊";bm.classList.toggle("off",!musOn);bf.classList.toggle("off",!sfxOn)};updSnd();
 bm.onclick=()=>{musOn=!musOn;try{localStorage.setItem("nuep_mus",musOn?"1":"0")}catch(e){}updSnd();ac();if(musOn)music();else stopMus()};
