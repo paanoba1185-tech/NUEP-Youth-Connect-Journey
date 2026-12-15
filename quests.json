@@ -1,16 +1,16 @@
 {
  "quests": [
   {
-   "id": "w2-mon-nevergiveup",
-   "day": "Monday",
-   "emoji": "🌟",
-   "color": "#f59e0b",
-   "title": "Never Give Up!",
-   "unlocks": "2026-12-14",
-   "intro": "Watch this short motivational video, then write your reflection.",
-   "note": "🎬 Watch and reflect!\n1. Tap the button below and watch the short motivational video.\n2. 📝 Type your reflection in at least 8 sentences: What lesson did you learn from the video, and how can you apply it to your everyday life?\n3. Tap Generate my code, then copy your post and paste it on Facebook.\n\nRemember, Adventurers: Success comes to those who keep trying. Never give up! 💪\n\n#YouthConnect #MondayQuest #NeverGiveUp",
-   "button": "▶ Watch the video & write my reflection",
-   "url": "https://paanoba1185-tech.github.io/NUEP-Youth-Connect-Journey/Never-Give-Up-Reflection.html",
+   "id": "w2-wed-espiritismo",
+   "day": "Wednesday",
+   "emoji": "🎬",
+   "color": "#7c3aed",
+   "title": "Espiritismo sa Pilipinas",
+   "unlocks": "2026-12-16",
+   "intro": "Watch the lesson, then answer the questions to complete the quest.",
+   "note": "1. Tap the button below.\n2. Watch and listen to the lesson. You can replay it before the quiz.\n3. Take the 5-question quiz. You need 4 out of 5 to pass, and you get a 2nd chance.\n4. Use your exact Facebook name when it asks.",
+   "button": "▶ Start the lesson & quiz",
+   "url": "https://paanoba1185-tech.github.io/NUEP-Youth-Connect-Journey/Espiritismo-sa-Pilipinas.html",
    "viaApp": true
   }
  ]
